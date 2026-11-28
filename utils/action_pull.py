@@ -13,7 +13,7 @@ def calculate_direct_line_move(q0:list[float],T_grasp,joints:list[JointConfig]):
     # distance = np.linalg.norm(T_grasp[:3, 3] - T_pre[:3, 3])
     distance_single = (T_grasp[:3, 3] - T_pre[:3, 3]) / STEPS_PULL
     print(10*'===')
-    print(f'distance_single:{distance_single}')
+    # print(f'distance_single:{distance_single}')
     array_road_points = []
     array_road_points = [q0]
     time_array = []
@@ -23,7 +23,7 @@ def calculate_direct_line_move(q0:list[float],T_grasp,joints:list[JointConfig]):
     for _ in range(1,STEPS_PULL + 1):
         T_step[:3, 3] = T_step[:3, 3] + distance_single
         points,times = cal_road_points(q,T_step ,joints)
-        print(f'\n========================= times:{times}')
+        # print(f'\n========================= times:{times}')
         if points is None:
             return None,None
         # array_road_points.append(points[1:])

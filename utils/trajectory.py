@@ -35,6 +35,37 @@ def send_trajectory(node,names,way_points,times):
         rclpy.spin_until_future_complete(node, result_future)
         result = result_future.result().result
         print(result.error_code, result.error_string)
+
+def send_trajectory_until(node,names,way_points,times,should_stop):
+    client = ActionClient(node, FollowJointTrajectory,
+                      '/nova5_group_controller/follow_joint_trajectory')
+    if not client.wait_for_server(10):
+        print('Can not find the server')
+        return
+    goal = FollowJointTrajectory.Goal()
+    goal.trajectory.joint_names = names
+    for way_point,t in zip(way_points[1:],times[1:]):
+        point = JointTrajectoryPoint()
+        point.positions = way_point.tolist()
+        point.time_from_start = Duration(seconds=t).to_msg()
+        goal.trajectory.points.append(point)
+    send_future = client.send_goal_async(goal)
+    rclpy.spin_until_future_complete(node,send_future)
+    goal_handle:ClientGoalHandle = send_future.result()
+    if not goal_handle.accepted:
+        print('rejected')
+    else:
+        result_future = goal_handle.get_result_async()
+        # rclpy.spin_until_future_complete(node, result_future)
+        while not result_future.done():
+            rclpy.spin_once(node, timeout_sec=0.01)    # 处理一个消息：力的回调就在这里被调用
+            if should_stop():
+                cancel_future = goal_handle.cancel_goal_async()
+                rclpy.spin_until_future_complete(node, cancel_future)
+                break
+        result = result_future.result().result
+        print(result.error_code, result.error_string)
+
         
 def cal_road_points(start:list[float],T_target: np.ndarray, joints):
     # joints = parse_urdf()

@@ -13,11 +13,11 @@ class ApproachNode(Node):
         self.sub = self.create_subscription(JointState,'/joint_states',self.joint_listener_callback,10)
 
     def joint_listener_callback(self,message:JointState):
-        print(message)
+        # print(message)
         self.q_current = []
         # joints_angle = []
         for index in range(1,7):
-            print(message)
+            # print(message)
             i = message.name.index(f'joint{index}')
             self.q_current.append(message.position[i])
     def get_current_q(self):

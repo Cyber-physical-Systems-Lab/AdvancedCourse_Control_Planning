@@ -106,7 +106,7 @@ def calculate_IK(T_target, q0:list[float], joints:list[JointConfig]):
         lower.append(joint.limit.lower)
         upper.append(joint.limit.upper)
     for index in range(IK_MAX_ITER):
-        print(f'第{index}次迭代')
+        # print(f'第{index}次迭代')
         T_current = forward_kinematics(joints, q_now)
         error_xyz = T_target[:3,3] - T_current[:3,3]
         error_rotataion_matrix = T_target[:3,:3] @ T_current[:3,:3].T

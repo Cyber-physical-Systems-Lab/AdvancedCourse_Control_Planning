@@ -4,11 +4,11 @@ import numpy as np
 
 from rclpy import node
 from utils.approach import start_subscribe_joints
-from utils.constants import HOME_NOVA5
+from utils.constants import HOME_NOVA5, PULL_TIME_SCALE
 from utils.force_sensor.force_sensor import ForceDataNode
 from utils.kinematics import calculate_IK, calculate_Jocabin, forward_kinematics
 from utils.parse_urdf import parse_urdf
-from utils.trajectory import cal_road_points, send_trajectory
+from utils.trajectory import cal_road_points, send_trajectory, send_trajectory_until
 from utils.action_pull import calculate_direct_line_move
 
 
@@ -55,7 +55,7 @@ if __name__ == '__main__':
     # print(points)
     # print(times)
     T_grasp = T_target_pre_grasp.copy()
-    T_grasp[2,3] = T_target_pre_grasp[2,3] - 0.1
+    T_grasp[2,3] = T_target_pre_grasp[2,3] - 0.12
     print(f'T_pre:{T_target_pre_grasp}')
     print(f'T_grasp:{T_grasp}')
     print('start to cal down action')
@@ -79,7 +79,8 @@ if __name__ == '__main__':
     # 水平拉动塑料箱的动作
     force_sub_node.start_monitoring(mean_fx,std_fx)
     print('monitor on:', force_sub_node.monitor)
-    send_trajectory(node, ['joint1','joint2','joint3','joint4','joint5', 'joint6'], pull_action_way_points, pull_action_times)
+    send_trajectory_until(node, ['joint1','joint2','joint3','joint4','joint5', 'joint6'], pull_action_way_points, [x*PULL_TIME_SCALE for x in pull_action_times],should_stop=lambda:force_sub_node.need_stop)
     print('pull returned')
+    force_sub_node.stop_monitoring()
 
     
