@@ -1,5 +1,6 @@
 import xml.etree.ElementTree as ET
-
+import os
+from ament_index_python.packages import get_package_share_directory
 class Limit():
     def __init__(self):
         self.effort = 0.0
@@ -24,7 +25,9 @@ class JointConfig():
 
 def parse_urdf():
     JOINT_NAMES = ['joint1', 'joint2', 'joint3', 'joint4', 'joint5', 'joint6']
-    tree = ET.parse('./assets/nova5_gazebo.urdf')
+    # tree = #ET.parse('./assets/nova5_gazebo.urdf')
+    urdf_path = os.path.join(get_package_share_directory('pull_drawer'), 'urdf', 'nova5_gazebo.urdf')
+    tree = ET.parse(urdf_path)
     root  = tree.getroot()
     joints = []
     for name in JOINT_NAMES:

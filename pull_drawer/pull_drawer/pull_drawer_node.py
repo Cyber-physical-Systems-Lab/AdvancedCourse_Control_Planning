@@ -3,17 +3,16 @@ import stat
 import numpy as np
 
 from rclpy import node
-from utils.approach import start_subscribe_joints
-from utils.constants import HOME_NOVA5, PULL_TIME_SCALE
-from utils.force_sensor.force_sensor import ForceDataNode
-from utils.kinematics import calculate_IK, calculate_Jocabin, forward_kinematics
-from utils.parse_urdf import parse_urdf
-from utils.release_action import move_away_arm
-from utils.trajectory import cal_road_points, send_trajectory, send_trajectory_until
-from utils.action_pull import calculate_direct_line_move
+from pull_drawer.utils.approach import start_subscribe_joints
+from pull_drawer.utils.constants import HOME_NOVA5, PULL_TIME_SCALE
+from pull_drawer.utils.force_sensor.force_sensor import ForceDataNode
+from pull_drawer.utils.kinematics import calculate_IK, calculate_Jocabin, forward_kinematics
+from pull_drawer.utils.parse_urdf import parse_urdf
+from pull_drawer.utils.release_action import move_away_arm
+from pull_drawer.utils.trajectory import cal_road_points, send_trajectory, send_trajectory_until
+from pull_drawer.utils.action_pull import calculate_direct_line_move
 
-
-if __name__ == '__main__':
+def main():
     np.set_printoptions(precision=4, suppress=True)
     qs = [0.3, 0.2, -0.8, 0.1, 1.0, -0.2]
     joints = parse_urdf()
@@ -86,4 +85,7 @@ if __name__ == '__main__':
     force_sub_node.stop_monitoring()
     if move_away_gripper:
         move_away_arm(node,joints)
-    
+
+
+if __name__ == '__main__':
+    main()

@@ -2,10 +2,10 @@ from itertools import chain
 
 import numpy as np
 
-from utils.constants import STEPS_PULL
-from utils.kinematics import forward_kinematics
-from utils.parse_urdf import JointConfig
-from utils.trajectory import cal_road_points
+from pull_drawer.utils.constants import STEPS_PULL
+from pull_drawer.utils.kinematics import forward_kinematics
+from pull_drawer.utils.parse_urdf import JointConfig
+from pull_drawer.utils.trajectory import cal_road_points
 
 
 def calculate_direct_line_move(q0:list[float],T_grasp,joints:list[JointConfig]):

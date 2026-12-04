@@ -2,7 +2,8 @@
   "python.analysis.extraPaths": [
     "/opt/ros/humble/lib/python3.10/site-packages",
     "/opt/ros/humble/local/lib/python3.10/dist-packages",
-    "/dobot_ws/shared/ros_ws/ROS_GuYue_ROS2_Tutorial/install/learning_interface/local/lib/python3.10/dist-packages"
+    "/dobot_ws/shared/ros_ws/ROS_GuYue_ROS2_Tutorial/install/learning_interface/local/lib/python3.10/dist-packages",
+    "python.analysis.extraPaths": ["./pull_drawer"]
   ],
   "cmake.sourceDirectory": "/dobot_ws/shared/ros_ws/ROS_GuYue_ROS2_Tutorial/src/learning_interface",
   "python.analysis.autoImportCompletions": true,
