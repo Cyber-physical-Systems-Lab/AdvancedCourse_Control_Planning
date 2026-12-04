@@ -78,7 +78,7 @@ class ForceDataNode():
         while len(self.force_datas) < (NUM_FORCE_DATA_DROP + NUM_DORCE_DATA_SAVE):
             rclpy.spin_once(self.node)
         self.switch = False
-        print(self.force_datas[NUM_FORCE_DATA_DROP:])
+        # print(self.force_datas[NUM_FORCE_DATA_DROP:])
         np_force_data = np.array(self.force_datas[NUM_FORCE_DATA_DROP:])
         mean,std = np_force_data.mean(axis=0),np_force_data.std(axis=0)
         print(f'mean,std:{mean,std}')

@@ -8,6 +8,7 @@ from utils.constants import HOME_NOVA5, PULL_TIME_SCALE
 from utils.force_sensor.force_sensor import ForceDataNode
 from utils.kinematics import calculate_IK, calculate_Jocabin, forward_kinematics
 from utils.parse_urdf import parse_urdf
+from utils.release_action import move_away_arm
 from utils.trajectory import cal_road_points, send_trajectory, send_trajectory_until
 from utils.action_pull import calculate_direct_line_move
 
@@ -66,6 +67,7 @@ if __name__ == '__main__':
     # Start to collect the data of force sensor
     # ============================================================
     force_sub_node = ForceDataNode(node)
+    input('现在去 rqt_graph 点刷新，看完按回车继续...')
     mean_fxs,std_fxs = force_sub_node.get_zero_points_std()
     mean_fx = mean_fxs[0]
     std_fx = std_fxs[0]
@@ -79,8 +81,9 @@ if __name__ == '__main__':
     # 水平拉动塑料箱的动作
     force_sub_node.start_monitoring(mean_fx,std_fx)
     print('monitor on:', force_sub_node.monitor)
-    send_trajectory_until(node, ['joint1','joint2','joint3','joint4','joint5', 'joint6'], pull_action_way_points, [x*PULL_TIME_SCALE for x in pull_action_times],should_stop=lambda:force_sub_node.need_stop)
-    print('pull returned')
+    move_away_gripper = send_trajectory_until(node, ['joint1','joint2','joint3','joint4','joint5', 'joint6'], pull_action_way_points, [x*PULL_TIME_SCALE for x in pull_action_times],should_stop=lambda:force_sub_node.need_stop)
+    # print('pull returned')
     force_sub_node.stop_monitoring()
-
+    if move_away_gripper:
+        move_away_arm(node,joints)
     
