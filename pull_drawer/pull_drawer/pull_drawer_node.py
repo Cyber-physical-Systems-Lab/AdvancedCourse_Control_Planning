@@ -2,15 +2,18 @@ import stat
 
 import numpy as np
 
+from pull_drawer.utils.control.joint_command_sender import SimulateSender
+from pull_drawer.utils.control.line_controller import LineController
 from rclpy import node
 from pull_drawer.utils.approach import start_subscribe_joints
 from pull_drawer.utils.constants import HOME_NOVA5, PULL_TIME_SCALE
 from pull_drawer.utils.force_sensor.force_sensor import ForceDataNode
 from pull_drawer.utils.kinematics import calculate_IK, calculate_Jocabin, forward_kinematics
 from pull_drawer.utils.parse_urdf import parse_urdf
-from pull_drawer.utils.release_action import move_away_arm
+from pull_drawer.utils.release_action import move_away_arm, move_away_arm_line
 from pull_drawer.utils.trajectory import cal_road_points, send_trajectory, send_trajectory_until
 from pull_drawer.utils.action_pull import calculate_direct_line_move
+import rclpy
 
 def main():
     np.set_printoptions(precision=4, suppress=True)
@@ -60,16 +63,18 @@ def main():
     print(f'T_grasp:{T_grasp}')
     print('start to cal down action')
     down_action_way_points, down_action_times = calculate_direct_line_move(points[-1],T_grasp,joints)
-    # print(down_action_way_points)
-    # print(down_action_times)
-    send_trajectory(node, ['joint1','joint2','joint3','joint4','joint5', 'joint6'], down_action_way_points, down_action_times)
+    #send_trajectory(node, ['joint1','joint2','joint3','joint4','joint5', 'joint6'], down_action_way_points, down_action_times)
+    sender = SimulateSender(node)
+    line_controller = LineController(node,joints,[0,0,-0.12],0.03,sender)
+    while not line_controller.done:
+        rclpy.spin_once(node, timeout_sec=0.1)
     # Start to collect the data of force sensor
     # ============================================================
-    force_sub_node = ForceDataNode(node)
-    input('现在去 rqt_graph 点刷新，看完按回车继续...')
-    mean_fxs,std_fxs = force_sub_node.get_zero_points_std()
-    mean_fx = mean_fxs[0]
-    std_fx = std_fxs[0]
+    # force_sub_node = ForceDataNode(node)
+    # input('现在去 rqt_graph 点刷新，看完按回车继续...')
+    # mean_fxs,std_fxs = force_sub_node.get_zero_points_std()
+    # mean_fx = mean_fxs[0]
+    # std_fx = std_fxs[0]
     # calculate the horizontal movement
     T_pull_horizontal_destination = T_grasp.copy()
     T_pull_horizontal_destination[0, 3] -= 0.16
@@ -78,13 +83,19 @@ def main():
     # print(down_action_way_points)
     # print(down_action_times)
     # 水平拉动塑料箱的动作
-    force_sub_node.start_monitoring(mean_fx,std_fx)
-    print('monitor on:', force_sub_node.monitor)
-    move_away_gripper = send_trajectory_until(node, ['joint1','joint2','joint3','joint4','joint5', 'joint6'], pull_action_way_points, [x*PULL_TIME_SCALE for x in pull_action_times],should_stop=lambda:force_sub_node.need_stop)
+    # force_sub_node.start_monitoring(mean_fx,std_fx)
+    # print('monitor on:', force_sub_node.monitor)
+    # move_away_gripper = send_trajectory_until(node, ['joint1','joint2','joint3','joint4','joint5', 'joint6'], pull_action_way_points, [x*PULL_TIME_SCALE for x in pull_action_times],should_stop=lambda:force_sub_node.need_stop)
     # print('pull returned')
-    force_sub_node.stop_monitoring()
-    if move_away_gripper:
-        move_away_arm(node,joints)
+    # force_sub_node.stop_monitoring()
+    # if move_away_gripper:
+    #     move_away_arm(node,joints)
+    line_controller = LineController(node,joints,[-0.12,0,0],0.03,sender)
+    while not line_controller.done:
+        rclpy.spin_once(node, timeout_sec=0.1)
+    # move_away_arm(node,joints)
+    move_away_arm_line(node,joints,0.03,sender)
+
 
 
 if __name__ == '__main__':
