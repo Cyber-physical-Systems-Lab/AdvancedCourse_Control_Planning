@@ -1,9 +1,10 @@
 import numpy as np
 
+from pull_drawer.utils.control.joint_controller import JointController
 from pull_drawer.utils.control.line_controller import LineController
 from pull_drawer.utils.action_pull import calculate_direct_line_move
 from pull_drawer.utils.approach import ApproachNode
-from pull_drawer.utils.constants import HOME_NOVA5, MOVE_AWAY_FIRST_RIGHT_DISTANCE, MOVE_AWAY_SECOND_UP_DISTANCE
+from pull_drawer.utils.constants import HOME_NOVA5, JOINT_SPEED, MOVE_AWAY_FIRST_RIGHT_DISTANCE, MOVE_AWAY_SECOND_UP_DISTANCE
 from pull_drawer.utils.kinematics import forward_kinematics
 from pull_drawer.utils.parse_urdf import JointConfig
 from pull_drawer.utils.trajectory import cal_road_points, send_trajectory
@@ -39,10 +40,13 @@ def move_away_arm_line(node:ApproachNode,joints:list[JointConfig],speed,sender):
     while not line_controller.done:
             rclpy.spin_once(node, timeout_sec=0.1)
     # T_home = forward_kinematics(joints, HOME_NOVA5)
-    qs = []
-    qs.extend(node.get_current_q())
-    # points, times = cal_road_points(qs, T_home, joints)
-    # send_trajectory(node, ['joint1','joint2','joint3','joint4','joint5', 'joint6'], points, times)
-    send_trajectory(node, ['joint1','joint2','joint3','joint4','joint5', 'joint6'], [np.array(qs), np.array(HOME_NOVA5)], [0, 5.0])
+    # qs = []
+    # qs.extend(node.get_current_q())
+    # # points, times = cal_road_points(qs, T_home, joints)
+    # # send_trajectory(node, ['joint1','joint2','joint3','joint4','joint5', 'joint6'], points, times)
+    # send_trajectory(node, ['joint1','joint2','joint3','joint4','joint5', 'joint6'], [np.array(qs), np.array(HOME_NOVA5)], [0, 5.0])
+    joint_controller = JointController(node,joints,HOME_NOVA5,JOINT_SPEED + 0.3,sender)
+    while not joint_controller.done:
+        rclpy.spin_once(node, timeout_sec=0.1)
     
 
