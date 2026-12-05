@@ -2,12 +2,13 @@ import stat
 
 import numpy as np
 
+from pull_drawer.utils.control import RealJointSender
 from pull_drawer.utils.control.joint_controller import JointController
 from pull_drawer.utils.control.joint_command_sender import SimulateSender
 from pull_drawer.utils.control.line_controller import LineController
 from rclpy import node
 from pull_drawer.utils.approach import start_subscribe_joints
-from pull_drawer.utils.constants import HOME_NOVA5, JOINT_SPEED, PULL_TIME_SCALE
+from pull_drawer.utils.constants import HOME_NOVA5, JOINT_SPEED, PULL_TIME_SCALE, USE_REAL_ROBOT
 from pull_drawer.utils.force_sensor.force_sensor import ForceDataNode
 from pull_drawer.utils.kinematics import calculate_IK, calculate_Jocabin, forward_kinematics
 from pull_drawer.utils.parse_urdf import parse_urdf
@@ -60,6 +61,8 @@ def main():
         print('IK error')
         return
     sender = SimulateSender(node)
+    if USE_REAL_ROBOT:
+        sender = RealJointSender(node)
     joint_controller = JointController(node,joints,q_target,JOINT_SPEED,sender)
     while not joint_controller.done:
         rclpy.spin_once(node, timeout_sec=0.1)
